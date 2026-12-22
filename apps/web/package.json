@@ -1,0 +1,6 @@
+{
+  "name": "@dellivery/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Next.js + TypeScript + Tailwind CSS Ops Console and Customer Chat (implemented on Day 4)"
+}

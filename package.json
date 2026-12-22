@@ -1,0 +1,26 @@
+{
+  "name": "dellivery-rescue-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered multilingual COD delivery recovery and NDR automation platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:worker": "npm --workspace=apps/api run dev:worker",
+    "build:api": "npm --workspace=apps/api run build",
+    "test": "npm --workspace=apps/api run test",
+    "db:migrate": "npm --workspace=apps/api run db:migrate",
+    "db:migrate:undo": "npm --workspace=apps/api run db:migrate:undo",
+    "db:seed": "npm --workspace=apps/api run db:seed",
+    "eval:validate": "npm --workspace=apps/api exec -- tsx ../../evals/runner.ts --validate-only",
+    "eval:run": "npm --workspace=apps/api exec -- tsx ../../evals/run-agent.ts",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

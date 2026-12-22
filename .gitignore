@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Builds
+dist/
+build/
+.next/
+out/
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & test artifacts
+*.log
+npm-debug.log*
+coverage/
+.DS_Store
+
+# Raw pilot datasets & eval dumps (contain PII — never commit)
+data/*
+!data/README.md
+data/fixtures/*.jsonl
+data/eval/*.jsonl
+evals/reports/*.json

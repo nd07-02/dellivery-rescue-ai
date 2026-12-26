@@ -47,6 +47,7 @@ function buildModelFromEnv(): ChatModelConfig {
   const provider = (env.LLM_PROVIDER || "").trim().toLowerCase();
   const apiKey = env.LLM_API_KEY;
   const baseUrl = env.LLM_BASE_URL || undefined;
+  const timeoutMs = Number(process.env.LLM_TIMEOUT_MS ?? 45_000);
 
   if (!provider) {
     throw new Error("LLM_PROVIDER is not configured (expected: openai, gemini, or anthropic)");
@@ -61,6 +62,8 @@ function buildModelFromEnv(): ChatModelConfig {
       apiKey: apiKey || "local",
       model: modelName,
       temperature: 0,
+      timeout: timeoutMs,
+      maxRetries: 2,
       ...(baseUrl ? { configuration: { baseURL: baseUrl } } : {}),
     });
     const structured = model.withStructuredOutput(AgentDecisionSchema, {
@@ -80,6 +83,7 @@ function buildModelFromEnv(): ChatModelConfig {
       apiKey,
       model: modelName,
       temperature: 0,
+      maxRetries: 2,
     });
     const structured = model.withStructuredOutput(AgentDecisionSchema, {
       includeRaw: true,
@@ -98,6 +102,7 @@ function buildModelFromEnv(): ChatModelConfig {
       apiKey,
       model: modelName,
       temperature: 0,
+      clientOptions: { timeout: timeoutMs, maxRetries: 2 },
     });
     const structured = model.withStructuredOutput(AgentDecisionSchema, {
       includeRaw: true,

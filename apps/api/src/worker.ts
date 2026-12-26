@@ -6,6 +6,7 @@ import {
   syncNdrEventsForCredential,
   upsertTmsCredential,
 } from "./modules/ndr/ndr-sync.service";
+import { enqueueDueScheduledJobs } from "./modules/conversations/conversation.service";
 import { startOutboxWorker } from "./workers/outbox.worker";
 import { startNdrWorker } from "./workers/ndr.worker";
 import { startConversationWorker } from "./workers/conversation.worker";
@@ -35,6 +36,20 @@ async function bootstrapWorker(): Promise<void> {
 
   const outboxTimer = startOutboxWorker(2000);
 
+  // Scheduled reminder/escalation dispatcher -> pushes due jobs into outbox_events
+  let dispatchingJobs = false;
+  const schedulerTimer = setInterval(async () => {
+    if (dispatchingJobs) return;
+    dispatchingJobs = true;
+    try {
+      await enqueueDueScheduledJobs(20);
+    } catch (err) {
+      logger.error("Scheduled jobs dispatcher error", { err });
+    } finally {
+      dispatchingJobs = false;
+    }
+  }, 5000);
+
   // Checkpointed TMS polling loop (primary ingestion alongside optional webhook)
   let polling = false;
   const pollTimer = setInterval(async () => {
@@ -62,6 +77,7 @@ async function bootstrapWorker(): Promise<void> {
   const shutdown = async (signal: string) => {
     logger.info("Shutting down worker process", { signal });
     clearInterval(outboxTimer);
+    clearInterval(schedulerTimer);
     clearInterval(pollTimer);
     await closeRabbitMQ();
     await closeDatabase();

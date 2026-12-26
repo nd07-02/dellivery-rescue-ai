@@ -1,23 +1,36 @@
 import type { ConfirmChannel } from "amqplib";
 import { QUEUES } from "../integrations/rabbitmq/topology";
 import { registerConsumer } from "../integrations/rabbitmq/consumer";
+import { NdrEvent, Shipment } from "../database/models";
+import { startConversationForNdr } from "../modules/conversations/conversation.service";
 import { logger } from "../utils/logger";
 
-/**
- * Day 1 consumer skeleton: logs receipt and acknowledges idempotently.
- * Day 2 wires conversation.start initiation via LangGraph agent.
- */
 export async function startNdrWorker(channel: ConfirmChannel): Promise<void> {
   await registerConsumer(channel, {
     queue: QUEUES.NDR_EVENTS,
     prefetch: 5,
     maxRetries: 3,
     handler: async (payload, msg) => {
-      logger.info("Consumed ndr.events message", {
+      const ndrEventId = String(payload.ndr_event_id ?? "");
+      const shipmentId = String(payload.shipment_id ?? "");
+      if (!ndrEventId || !shipmentId) return;
+
+      const [shipment, ndrEvent] = await Promise.all([
+        Shipment.findByPk(shipmentId),
+        NdrEvent.findByPk(ndrEventId),
+      ]);
+      if (!shipment || !ndrEvent) return;
+
+      await startConversationForNdr({
+        shipment,
+        ndrEvent,
+        channel: "web_chat",
+      });
+
+      logger.info("Processed ndr.events -> conversation initialized", {
         messageId: msg.properties.messageId,
-        ndrEventId: payload.ndr_event_id,
-        awb: payload.awb,
-        reasonCode: payload.reason_code,
+        awb: shipment.awb,
+        reasonCode: ndrEvent.reason_code,
       });
     },
   });

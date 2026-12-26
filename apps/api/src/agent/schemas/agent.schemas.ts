@@ -25,35 +25,34 @@ export const AgentIntentSchema = z.enum([
 export type AgentIntent = z.infer<typeof AgentIntentSchema>;
 
 export const ExtractedAddressSchema = z.object({
-  line1: z.string().nullable().optional(),
-  landmark: z.string().nullable().optional(),
-  city: z.string().nullable().optional(),
-  pincode: z.string().nullable().optional(),
+  line1: z.string().nullable(),
+  landmark: z.string().nullable(),
+  city: z.string().nullable(),
+  pincode: z.string().nullable(),
 });
 export type ExtractedAddress = z.infer<typeof ExtractedAddressSchema>;
 
 /**
  * Primary structured output returned by the single LLM call per customer turn.
- * Validated with Zod before any business rule or tool executes.
+ * Uses strict JSON-Schema-safe types (all fields required, nullable instead of optional/default)
+ * so OpenAI/Gemini/Anthropic strict structured outputs accept it cleanly.
  */
 export const AgentDecisionSchema = z.object({
   language: SupportedLanguageSchema,
   script: ScriptSchema,
   intent: AgentIntentSchema,
-  extracted: z
-    .object({
-      day_offset: z.number().int().min(0).max(3).nullable().optional(),
-      date: z.string().nullable().optional(),
-      slot: DeliverySlotSchema.nullable().optional(),
-      address: ExtractedAddressSchema.nullable().optional(),
-      rto_reason: z.string().nullable().optional(),
-      not_ordered: z.boolean().optional().default(false),
-    })
-    .default({}),
-  confidence: z.number().min(0).max(1),
-  missing_fields: z.array(z.string()).default([]),
-  needs_confirmation: z.boolean().default(true),
-  reply_draft: z.string().min(1),
+  extracted: z.object({
+    day_offset: z.number().int().nullable(),
+    date: z.string().nullable(),
+    slot: DeliverySlotSchema.nullable(),
+    address: ExtractedAddressSchema.nullable(),
+    rto_reason: z.string().nullable(),
+    not_ordered: z.boolean(),
+  }),
+  confidence: z.number(),
+  missing_fields: z.array(z.string()),
+  needs_confirmation: z.boolean(),
+  reply_draft: z.string(),
 });
 
 export type AgentDecision = z.infer<typeof AgentDecisionSchema>;

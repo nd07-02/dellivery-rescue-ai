@@ -50,17 +50,29 @@ function makeToolPort(overrides: Partial<RecoveryToolPort> = {}): RecoveryToolPo
   };
 }
 
-function makeDecision(partial: Partial<AgentDecision>): AgentDecision {
+function makeDecision(
+  partial: Omit<Partial<AgentDecision>, "extracted"> & {
+    extracted?: Partial<AgentDecision["extracted"]>;
+  }
+): AgentDecision {
   return {
     language: "en",
     script: "latin",
     intent: "clarify",
-    extracted: {},
     confidence: 0.95,
     missing_fields: [],
     needs_confirmation: true,
     reply_draft: "How can I help with your delivery?",
     ...partial,
+    extracted: {
+      day_offset: null,
+      date: null,
+      slot: null,
+      address: null,
+      rto_reason: null,
+      not_ordered: false,
+      ...(partial.extracted ?? {}),
+    },
   };
 }
 
@@ -267,6 +279,7 @@ describe("LangGraph recovery agent (Day 2)", () => {
           address: {
             line1: "Flat 302, Shanti Apartments",
             landmark: "SBI ATM",
+            city: null,
             pincode: "41102",
           },
         },
@@ -300,6 +313,7 @@ describe("LangGraph recovery agent (Day 2)", () => {
           address: {
             line1: "Flat 302",
             landmark: "SBI ATM",
+            city: null,
             pincode: "999999",
           },
         },

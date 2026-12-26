@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: dellivery-rescue-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: node apps/api/dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: ENABLE_EVAL_ENDPOINTS
+        value: "true"
+      - key: ENABLE_TMS_WEBHOOKS
+        value: "true"
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: TMS_API_KEY
+        sync: false
+      - key: WEB_URL
+        sync: false
+      - key: LLM_PROVIDER
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: ADDRESS_EXTRACTION_MODE
+        value: controlled_provider
+
+  - type: worker
+    name: dellivery-rescue-worker
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: node apps/api/dist/worker.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: TMS_API_KEY
+        sync: false
+      - key: TMS_POLL_INTERVAL_MS
+        value: "60000"
+      - key: REMINDER_DELAY_SECONDS
+        value: "1800"

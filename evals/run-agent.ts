@@ -9,8 +9,15 @@ async function main() {
   const runId = runIdArg ? runIdArg.split("=")[1] : `baseline-${Date.now()}`;
 
   const invoker = createDefaultLlmInvoker();
+  let count = 0;
   const report = await runEvalSuite(
-    async (input) => simulateAgentConversation(input, invoker),
+    async (input) => {
+      count += 1;
+      process.stdout.write(`[${count}${limit ? `/${limit}` : ""}] ${input.conversation_id} (${input.language}/${input.reason_code}) ... `);
+      const res = await simulateAgentConversation(input, invoker);
+      process.stdout.write(`${res.predicted_action} (${res.latency_ms}ms, ₹${res.cost_inr})\n`);
+      return res;
+    },
     { runId, limit, writeReport: true }
   );
 
